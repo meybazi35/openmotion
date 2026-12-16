@@ -2,6 +2,8 @@ name: MeelliToon Motion Lab - Build Check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [meelli-motion-lab]
 
 permissions:
   contents: read
