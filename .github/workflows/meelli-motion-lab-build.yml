@@ -1,5 +1,6 @@
 name: NoktehBin Motion Lab - Build and Render
 # Lab-only workflow; production branches remain untouched.
+# Audio pipeline refresh: layered sine soundtrack and timed chimes.
 
 on:
   workflow_dispatch:
