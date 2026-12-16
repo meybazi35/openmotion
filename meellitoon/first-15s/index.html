@@ -20,7 +20,7 @@ canvas{display:block;width:1080px;height:1920px}
  const ease=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
  const pop=(t,a,b)=>ease((t-a)/(b-a));
  function roundRect(x,y,w,h,r,fill){g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
- function text(s,x,y,size,color,weight=800){g.fillStyle=color;g.font=weight+' '+size+'px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+ function text(s,x,y,size,color,weight=800){g.fillStyle=color;g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
  function blob(x,y,r,color,alpha=1){g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.globalAlpha=1}
  function background(t){
    g.fillStyle='#fff7e8';g.fillRect(0,0,W,H);
