@@ -1,0 +1,1 @@
+NoktehBin 15-second render pipeline: vertical 1080x1920, 24 fps, AAC soundtrack with original synthesized music bed and timed synthesized sound effects. Voiceover intentionally omitted for this test.
