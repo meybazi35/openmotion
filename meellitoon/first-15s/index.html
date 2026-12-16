@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeelliToon · Learn, Play, Grow</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#fff7e8}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920" aria-label="MeelliToon educational motion graphics"></canvas>
+<script>
+(() => {
+ const c=document.getElementById('stage'),g=c.getContext('2d');
+ const W=1080,H=1920;
+ const colors=['#ff765e','#ffbd4a','#65c9b2','#6e9df5','#b18be8'];
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ const ease=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
+ const pop=(t,a,b)=>ease((t-a)/(b-a));
+ function roundRect(x,y,w,h,r,fill){g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+ function text(s,x,y,size,color,weight=800){g.fillStyle=color;g.font=weight+' '+size+'px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+ function blob(x,y,r,color,alpha=1){g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.globalAlpha=1}
+ function background(t){
+   g.fillStyle='#fff7e8';g.fillRect(0,0,W,H);
+   for(let i=0;i<8;i++){const x=(i*179+90)%W,y=(i*311+120)%H;blob(x,y,18+8*Math.sin(t*1.5+i),colors[i%5],.15)}
+ }
+ function titleScene(t){
+   const p=pop(t,.15,.8),q=pop(t,1.05,1.55);
+   blob(540,570,235*p,'#ffe2a8');
+   // cheerful abstract mascot-like spark, not a character asset
+   for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.18;blob(540+Math.cos(a)*285,570+Math.sin(a)*285,17,colors[i%5],p)}
+   g.save();g.translate(540,560);g.scale(p,p);
+   roundRect(-365,-145,730,290,72,'#ffffff');
+   text('MeelliToon',0,-15,112,'#25314b');
+   text('LITTLE IDEAS, BIG DISCOVERIES',0,92,27,'#66718a',700);
+   g.restore();
+   g.save();g.globalAlpha=q;text('LET’S LEARN TOGETHER!',540,1050,49,'#ed795c');g.restore();
+   for(let i=0;i<3;i++){const x=340+i*200;blob(x,1300+Math.sin(t*4+i)*18,38,colors[i],q)}
+ }
+ function numbersScene(t){
+   text('NUMBERS ARE FUN!',540,280,66,'#25314b');
+   const labels=['1','2','3'];
+   labels.forEach((v,i)=>{
+     const p=pop(t,3.05+i*.22,3.48+i*.22),x=210+i*330,y=850;
+     g.save();g.translate(x,y+Math.sin(t*5+i)*20*p);g.scale(p,p);
+     blob(0,0,155,colors[i]);text(v,0,8,190,'#ffffff');g.restore();
+     if(p>.85)blob(x+92,y-142,18,'#ffffff',.9);
+   });
+   text('ONE  ·  TWO  ·  THREE',540,1240,43,'#59647c',700);
+   for(let i=0;i<5;i++){const p=pop(t,5.4+i*.12,5.75+i*.12);blob(240+i*150,1450,16+18*p,colors[(i+2)%5],p)}
+ }
+ function shapesScene(t){
+   text('MEET THE SHAPES!',540,260,68,'#25314b');
+   const p=pop(t,7.05,7.7);
+   // circle
+   g.save();g.globalAlpha=p;blob(235,850,142,'#65c9b2');text('CIRCLE',235,1110,35,'#25314b',800);g.restore();
+   // square
+   g.save();g.globalAlpha=pop(t,8.0,8.65);roundRect(430,710,285,285,42,'#ffbd4a');text('SQUARE',572,1110,35,'#25314b',800);g.restore();
+   // triangle
+   g.save();g.globalAlpha=pop(t,9.0,9.65);g.fillStyle='#9c83df';g.beginPath();g.moveTo(850,700);g.lineTo(1010,995);g.lineTo(690,995);g.closePath();g.fill();text('TRIANGLE',850,1110,35,'#25314b',800);g.restore();
+   text('SHAPES ARE ALL AROUND US',540,1370,38,'#59647c',700);
+   for(let i=0;i<6;i++){const a=i*Math.PI/3;blob(540+Math.cos(a)*260,1580+Math.sin(a)*60,13,colors[i%5],pop(t,11+i*.08,11.3+i*.08))}
+ }
+ function endScene(t){
+   const p=pop(t,12.05,12.75);
+   blob(540,690,260*p,'#ffe2a8');
+   g.save();g.translate(540,680);g.scale(p,p);roundRect(-370,-160,740,320,80,'#ffffff');text('MeelliToon',0,0,108,'#25314b');g.restore();
+   const q=pop(t,13.0,13.65);g.save();g.globalAlpha=q;
+   text('LEARN  ·  PLAY  ·  GROW',540,1110,48,'#ed795c');
+   text('SEE YOU NEXT TIME!',540,1220,42,'#59647c',700);g.restore();
+   for(let i=0;i<10;i++){const a=i*Math.PI/5;blob(540+Math.cos(a)*380,680+Math.sin(a)*380,14,colors[i%5],p)}
+ }
+ window.renderAt=(seconds)=>{
+   const t=Math.max(0,Math.min(15,seconds));background(t);
+   if(t<3)titleScene(t);
+   else if(t<7)numbersScene(t);
+   else if(t<12)shapesScene(t);
+   else endScene(t);
+   // timeline marker, deliberately subtle
+   roundRect(80,1810,920,8,4,'#eadfce');roundRect(80,1810,920*t/15,8,4,'#ed795c');
+ };
+ window.renderAt(0);
+})();
+</script>
+</body></html>
