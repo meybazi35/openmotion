@@ -27,8 +27,12 @@ try {
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars']
   });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(root, 'meellitoon/first-15s/index.html'), { waitUntil: 'load' });
+  page.on('pageerror', error => process.stderr.write('Browser page error: ' + error.stack + '\\n'));
+  page.on('console', message => { if (message.type() === 'error') process.stderr.write('Browser console error: ' + message.text() + '\\n'); });
+  const pageUrl = 'file://' + path.join(root, 'meellitoon/first-15s/index.html');
+  await page.goto(pageUrl, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => typeof window.renderAt === 'function', { timeout: 5000 });
   for (let frame = 0; frame < frameCount; frame++) {
     const seconds = frame / frameRate;
     await page.evaluate(t => window.renderAt(t), seconds);
