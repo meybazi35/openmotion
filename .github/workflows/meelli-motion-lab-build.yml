@@ -1,4 +1,4 @@
-name: MeelliToon Motion Lab - Build and Render
+name: NoktehBin Motion Lab - Build and Render
 
 on:
   workflow_dispatch:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: meelli-motion-lab-build-${{ github.ref }}
+  group: noktehbin-motion-lab-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-render:
-    name: Build Studio and render 15-second MeelliToon MP4
+    name: Render 15-second NoktehBin MP4 with soundtrack
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -46,19 +46,19 @@ jobs:
       - name: Build Studio
         run: npm run build:studio
 
-      - name: Render MeelliToon motion graphics
-        run: node scripts/render-meellitoon-15s.mjs
+      - name: Render NoktehBin motion graphics, music and SFX
+        run: node scripts/render-noktehbin-15s.mjs
 
-      - name: Verify MP4 technical properties
+      - name: Verify MP4 technical properties and required audio
         run: >-
           node --experimental-strip-types scripts/verify-export.ts
-          dist/meellitoon-first-15-seconds.mp4
-          '{"width":1080,"height":1920,"fps":24,"duration":15,"audio":"silent"}'
+          dist/noktehbin-first-15-seconds.mp4
+          '{"width":1080,"height":1920,"fps":24,"duration":15,"audio":"required"}'
 
       - name: Upload rendered MP4
         uses: actions/upload-artifact@v4
         with:
-          name: meellitoon-first-15-seconds
-          path: dist/meellitoon-first-15-seconds.mp4
+          name: noktehbin-first-15-seconds
+          path: dist/noktehbin-first-15-seconds.mp4
           if-no-files-found: error
           retention-days: 14
