@@ -13,15 +13,23 @@ This document tracks the isolated MeelliToon evaluation of OpenMotion.
 
 ## What OpenMotion is
 
-OpenMotion is an agent-assisted video and motion-design studio. Its documented workflow can recreate reference videos, build editable HTML-based video compositions, edit timing in Studio, and render MP4 output. It supports a bring-your-own-agent / bring-your-own-keys model. The repository also documents a hosted Cloud MCP workflow; local source execution is an optional, separate path.
+OpenMotion is an agent-assisted video and motion-design studio. It can recreate reference videos, build editable HTML-based video compositions, edit timing in Studio, and render MP4 output. The project is open source and uses a bring-your-own-agent / bring-your-own-keys model.
 
-## Runtime facts from this checkout
+## Two different execution paths
 
-- CI pins Node.js `26.11.1`.
-- Root `package.json` declares Node.js `>=22.18.0`.
-- The documented local source sequence is `npm ci`, `npm run build:studio`, then `npm start`.
-- The repository's default agent connection guide is Cloud MCP. Do not configure or replace an existing MCP connection without explicit user consent.
-- A GitHub branch is source isolation only; it does not itself install or run the application.
+### Hosted Cloud MCP (the repository's default agent path)
+
+The checked-in `docs/install.md` says this route uses the hosted Streamable HTTP MCP service with OAuth 2.1. It explicitly says not to clone the repository, install npm packages, start local Studio, or launch Docker/Chromium/FFmpeg for this route.
+
+Important boundary: the hosted service is not the same thing as running this personal fork's `meelli-motion-lab` source branch. Connecting to the hosted service does not deploy or execute our branch.
+
+### Local source from this fork (needed to test branch-specific source changes)
+
+The README's local-source instructions use Git, npm and Node.js 26.11.1:
+`npm ci`, `npm run build:studio`, then `npm start`.
+The root `package.json` declares Node.js `>=22.18.0`. The source guide also notes that local preview/export needs Chrome/Chromium and FFmpeg/ffprobe. This route needs a suitable computer/server environment; a GitHub branch alone does not run the app.
+
+Do not run local installation commands on the user's phone. Do not configure or replace an existing MCP connection without explicit user consent.
 
 ## First evaluation brief
 
@@ -44,6 +52,7 @@ Suggested sequence:
 
 ## Current status
 
-- Fork and `meelli-motion-lab` branch created.
-- The branch initially matches the fork's `main` commit.
-- No application source files have been changed and no render has been produced yet.
+- Personal fork and `meelli-motion-lab` branch created.
+- The branch initially matched the fork's `main` commit.
+- This document and a manual build-check workflow are the only lab-specific additions so far.
+- No application source files have been changed and no render has been produced.
