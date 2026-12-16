@@ -1,4 +1,5 @@
 name: NoktehBin Motion Lab - Build and Render
+# Lab-only workflow; production branches remain untouched.
 
 on:
   workflow_dispatch:
