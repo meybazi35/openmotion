@@ -39,14 +39,36 @@ try {
   }
   await browser.close(); browser = undefined;
 
-  // Original synthesized electronic underscore: warm chord bed, soft pulse and restrained high accents.
-  const music = "aevalsrc=exprs=0.050*sin(2*PI*110*t)+0.026*sin(2*PI*164.81*t)+0.022*sin(2*PI*220*t)+0.012*sin(2*PI*329.63*t)+0.012*sin(2*PI*440*t)*pow(max(0,sin(2*PI*0.5*t)),8)|0.048*sin(2*PI*110*t)+0.025*sin(2*PI*164.81*t)+0.021*sin(2*PI*220*t)+0.012*sin(2*PI*329.63*t)+0.012*sin(2*PI*440*t)*pow(max(0,sin(2*PI*0.5*t)),8):s=48000:d=15";
-  const effects = "aevalsrc=exprs=(if(between(t,0.55,1.15),0.17*sin(2*PI*(620+900*(t-0.55))*(t-0.55))*exp(-5*(t-0.55)),0)+if(between(t,2.55,2.95),0.20*sin(2*PI*1046*(t-2.55))*exp(-12*(t-2.55)),0)+if(between(t,3.35,3.95),0.18*sin(2*PI*(500+1200*(t-3.35))*(t-3.35))*exp(-5*(t-3.35)),0)+if(between(t,6.65,7.05),0.20*sin(2*PI*880*(t-6.65))*exp(-10*(t-6.65)),0)+if(between(t,11.65,12.25),0.18*sin(2*PI*(520+1000*(t-11.65))*(t-11.65))*exp(-5*(t-11.65)),0)+if(between(t,13.0,13.55),0.20*sin(2*PI*1318.5*(t-13.0))*exp(-9*(t-13.0)),0))|(if(between(t,0.55,1.15),0.17*sin(2*PI*(620+900*(t-0.55))*(t-0.55))*exp(-5*(t-0.55)),0)+if(between(t,2.55,2.95),0.20*sin(2*PI*1046*(t-2.55))*exp(-12*(t-2.55)),0)+if(between(t,3.35,3.95),0.18*sin(2*PI*(500+1200*(t-3.35))*(t-3.35))*exp(-5*(t-3.35)),0)+if(between(t,6.65,7.05),0.20*sin(2*PI*880*(t-6.65))*exp(-10*(t-6.65)),0)+if(between(t,11.65,12.25),0.18*sin(2*PI*(520+1000*(t-11.65))*(t-11.65))*exp(-5*(t-11.65)),0)+if(between(t,13.0,13.55),0.20*sin(2*PI*1318.5*(t-13.0))*exp(-9*(t-13.0)),0)):s=48000:d=15";
+  // Stable lavfi sine sources: layered electronic chord bed plus six timed digital chimes.
+  const tone = (frequency, duration = 15) => `sine=frequency=${frequency}:sample_rate=48000:duration=${duration}`;
+  const fxTimes = [550, 2550, 3350, 6650, 11650, 13000];
+  const fxFreqs = [880, 1046, 1320, 880, 990, 1318];
+  const audioInputs = [
+    '-f','lavfi','-i',tone(110),
+    '-f','lavfi','-i',tone(164.81),
+    '-f','lavfi','-i',tone(220)
+  ];
+  for (let i = 0; i < fxFreqs.length; i++) {
+    audioInputs.push('-f','lavfi','-i',tone(fxFreqs[i], 0.42));
+  }
+  const audioFilters = [
+    '[1:a]volume=0.035[m1]',
+    '[2:a]volume=0.025[m2]',
+    '[3:a]volume=0.018[m3]',
+    '[m1][m2][m3]amix=inputs=3:duration=first,lowpass=f=4200,volume=0.9[music]'
+  ];
+  for (let i = 0; i < fxFreqs.length; i++) {
+    audioFilters.push(`[${i + 4}:a]volume=0.16,afade=t=out:st=0.18:d=0.24,adelay=${fxTimes[i]}| ${fxTimes[i]}[fx${i}]`.replace('| ', '|'));
+  }
+  audioFilters.push(
+    '[fx0][fx1][fx2][fx3][fx4][fx5]amix=inputs=6:duration=longest[effects]',
+    '[music][effects]amix=inputs=2:duration=first,alimiter=limit=0.88,afade=t=in:st=0:d=0.7,afade=t=out:st=14.2:d=0.8[a]'
+  );
   await run('ffmpeg', [
     '-hide_banner','-loglevel','error','-y',
     '-framerate',String(frameRate),'-i',path.join(tempDir,'frame-%04d.png'),
-    '-f','lavfi','-i',music,'-f','lavfi','-i',effects,
-    '-filter_complex','[1:a]lowpass=f=4200,volume=0.82[m];[2:a]volume=0.72,highpass=f=180[fx];[m][fx]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.88,afade=t=in:st=0:d=0.7,afade=t=out:st=14.2:d=0.8[a]',
+    ...audioInputs,
+    '-filter_complex',audioFilters.join(';'),
     '-map','0:v:0','-map','[a]','-frames:v',String(frameCount),
     '-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',
     '-c:a','aac','-b:a','192k','-ar','48000','-shortest','-movflags','+faststart',outputFile
