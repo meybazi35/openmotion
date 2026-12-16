@@ -1,0 +1,39 @@
+name: MeelliToon Motion Lab - Build Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meelli-motion-lab-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-studio:
+    name: Build OpenMotion Studio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENMOTION_TELEMETRY: '0'
+    steps:
+      - name: Checkout selected lab branch
+        uses: actions/checkout@v6
+        with:
+          ref: meelli-motion-lab
+          lfs: false
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26.11.1'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build Studio
+        run: npm run build:studio
