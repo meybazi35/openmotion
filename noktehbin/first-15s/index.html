@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoktehBin | Motion Test</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#071321}
+canvas{display:block;width:1080px;height:1920px}
+</style></head><body><canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+(() => {
+const c=document.getElementById('stage'),g=c.getContext('2d'),W=1080,H=1920;
+const cyan='#48d9e8',orange='#ff9b55',white='#f3f7fb',muted='#9fb4c7';
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
+const p=(t,a,b)=>ease((t-a)/(b-a));
+function rr(x,y,w,h,r,fill,stroke){g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}
+function txt(s,x,y,size,color=white,weight=700,align='center'){g.fillStyle=color;g.font=weight+' '+size+'px Arial,sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
+function glow(x,y,r,color,a=1){g.save();g.globalAlpha=a;g.shadowColor=color;g.shadowBlur=42;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.restore()}
+function line(x1,y1,x2,y2,color=cyan,w=3,a=1){g.save();g.globalAlpha=a;g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}
+function base(t){
+ g.fillStyle='#071321';g.fillRect(0,0,W,H);
+ const grad=g.createRadialGradient(540,720,40,540,720,900);grad.addColorStop(0,'#12304a');grad.addColorStop(1,'#071321');g.fillStyle=grad;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=.16;g.strokeStyle='#4b91ae';g.lineWidth=1;
+ for(let x=0;x<W;x+=72){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+ for(let y=0;y<H;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.restore();
+ for(let i=0;i<24;i++){let x=(i*197+Math.sin(t*.7+i)*35)%W,y=(i*311+Math.cos(t*.5+i)*25)%H;glow(x,y,2,cyan,.38)}
+}
+function brand(t){
+ const a=p(t,0,.65);g.save();g.globalAlpha=a;
+ rr(70,78,940,116,28,'#0e263a','#24516a');
+ glow(145,136,18,cyan,.9);txt('نکته‌بین',925,137,57,white,800,'right');
+ txt('NOKTEHBIN  /  INSIGHT IN MOTION',180,138,22,muted,700,'left');g.restore();
+}
+function sceneOne(t){
+ const a=p(t,.3,1.05);g.save();g.globalAlpha=a;
+ txt('دنیای فناوری',540,530,66,white,800);
+ txt('هر روز یک نکته تازه',540,625,42,cyan,700);
+ // digital lens / scanning rings
+ for(let i=0;i<4;i++){g.strokeStyle=i%2?orange:cyan;g.globalAlpha=a*(.8-i*.13);g.lineWidth=5;g.beginPath();g.arc(540,1000,130+i*62+(t*18%20),0,Math.PI*2);g.stroke()}
+ glow(540,1000,92,cyan,.18);rr(430,890,220,220,36,'#102e43','#3cc6d5');
+ txt('N',540,1004,132,white,800);
+ g.restore();
+ const q=p(t,2.1,2.65);g.save();g.globalAlpha=q;rr(175,1370,730,120,28,'#12364b','#2d8294');txt('هوشمندانه‌تر ببین',540,1430,42,white,700);g.restore();
+}
+function sceneTwo(t){
+ const a=p(t,3.0,3.6);g.save();g.globalAlpha=a;
+ txt('ترفندهای دیجیتال',540,420,58,white);
+ rr(150,610,780,650,40,'#0c2235','#276078');
+ // interface cards
+ for(let i=0;i<3;i++){const y=710+i*155, k=p(t,3.45+i*.35,3.9+i*.35);g.globalAlpha=a*k;
+ rr(210,y,660,112,22,'#14364b','#2c647b');glow(270,y+56,17,i===1?orange:cyan,.8);
+ txt(['امنیت بیشتر','سرعت بالاتر','انتخاب آگاهانه'][i],810,y+56,33,white,700,'right');
+ line(300,y+56,490+i*30,y+56,i===1?orange:cyan,5,.65);
+ }
+ g.restore();
+}
+function sceneThree(t){
+ const a=p(t,7.0,7.6);g.save();g.globalAlpha=a;
+ txt('اقتصاد را ساده‌تر بفهم',540,400,55,white);
+ // stylized chart
+ rr(130,590,820,650,36,'#0c2235','#276078');
+ for(let i=0;i<5;i++)line(210,720+i*100,870,720+i*100,'#29465a',2,.7);
+ const pts=[[220,1080],[340,990],[450,1030],[570,860],[680,900],[820,700]];
+ g.strokeStyle=orange;g.lineWidth=12;g.lineJoin='round';g.beginPath();pts.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.stroke();
+ pts.forEach((v,i)=>glow(v[0],v[1],11,i===5?cyan:orange,1));
+ txt('داده، تحلیل، تصمیم',540,1390,42,cyan,700);g.restore();
+}
+function end(t){
+ const a=p(t,12.0,12.7);g.save();g.globalAlpha=a;
+ glow(540,720,160,cyan,.13);rr(165,580,750,300,42,'#102b40','#34899a');
+ txt('نکته‌بین',540,690,94,white,800);
+ txt('دانستن، قدرت انتخاب است',540,805,34,cyan,700);
+ const b=p(t,13,13.7);g.globalAlpha=b;txt('با ما دقیق‌تر ببین',540,1120,48,white,700);
+ g.restore();
+}
+window.renderAt=t=>{base(t);brand(t);if(t<3)sceneOne(t);else if(t<7)sceneTwo(t);else if(t<12)sceneThree(t);else end(t);
+ rr(75,1810,930,7,4,'#1b3548');rr(75,1810,930*t/15,7,4,cyan)};
+window.renderAt(0);
+})();
+</script></body></html>
