@@ -26,7 +26,8 @@ try {
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars']
   });
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
   page.on('pageerror', error => process.stderr.write('Browser page error: ' + error.stack + '\\n'));
   page.on('console', message => { if (message.type() === 'error') process.stderr.write('Browser console error: ' + message.text() + '\\n'); });
   const pageUrl = 'file://' + path.join(root, 'meellitoon/first-15s/index.html');
